@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的極簡筆記 Pro - Notion 版</title>
+    <!-- 引入 Google Fonts 與圖示 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --primary-color: #4a90e2;
+            --notion-color: #37352f;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --danger-color: #ff5e5e;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- 加大版的 Notion 連結區塊 --- */
+        .notion-box {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            background: white;
+            padding: 25px 30px; /* 加大內距 */
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1); /* 加深陰影 */
+            border-left: 8px solid var(--notion-color); /* 加粗左邊條 */
+            z-index: 100;
+            width: 320px; /* 加大寬度 */
+        }
+
+        .notion-box h3 {
+            font-size: 1.4rem; /* 加大標題字體 */
+            margin-bottom: 15px;
+            color: var(--notion-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notion-box h3 i {
+            font-size: 1.6rem;
+        }
+
+        .notion-box a {
+            display: block;
+            text-decoration: none;
+            color: #444;
+            font-size: 1.1rem; /* 加大連結字體 */
+            margin: 12px 0; /* 加大行距 */
+            padding: 5px 0;
+            transition: all 0.2s;
+            border-bottom: 1px solid transparent;
+        }
+
+        .notion-box a:hover { 
+            color: var(--primary-color);
+            padding-left: 8px; /* 移入效果 */
+            border-bottom: 1px solid var(--primary-color);
+        }
+
+        /* --- 主容器與標題 --- */
+        .container { max-width: 850px; width: 100%; margin-top: 20px; }
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { font-weight: 700; color: var(--primary-color); font-size: 2.5rem; }
+
+        /* --- 輸入區域 --- */
+        .input-section {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="text"], textarea {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        input[type="text"]:focus, textarea:focus { border-color: var(--primary-color); }
+        textarea { min-height: 120px; resize: vertical; }
+
+        .add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .add-btn:hover { background-color: #357abd; transform: translateY(-1px); }
+
+        /* --- 筆記卡片排列 --- */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 280px; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-card:hover { 
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .note-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 25px;
+        }
+
+        .note-content {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 5; 
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-top: 12px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #eee;
+            transition: color 0.3s;
+        }
+
+        .delete-btn:hover { color: var(--danger-color); }
+
+        /* --- 全螢幕彈窗 --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            cursor: pointer;
+            color: #999;
+            font-size: 1.5rem;
+        }
+
+        .modal-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 20px; color: var(--primary-color); }
+        .modal-body { font-size: 1.15rem; line-height: 1.8; white-space: pre-wrap; color: #333; }
+
+        @media (max-width: 1200px) {
+            .notion-box { width: 250px; padding: 20px; }
+            .notion-box h3 { font-size: 1.2rem; }
+            .notion-box a { font-size: 1rem; }
+        }
+
+        @media (max-width: 900px) {
+            .notion-box { position: static; width: 100%; margin-bottom: 30px; border-left: none; border-top: 8px solid var(--notion-color); }
+            body { padding-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 加大版 Notion 連結區塊 -->
+    <div class="notion-box">
+        <h3><i class="fa-solid fa-square-rss"></i> Notion 筆記</h3>
+        <div style="border-top: 1px solid #eee; margin-bottom: 10px;"></div>
+        <a href="https://candied-wolfsbane-5d7.notion.site/Program-Knowledge-214e06312f908057ab27f3d26f57459f" target="_blank"><i class="fa-solid fa-code"></i> Program Knowledge</a>
+        <a href="https://candied-wolfsbane-5d7.notion.site/225e06312f908073b980fed497007c74" target="_blank"><i class="fa-solid fa-note-sticky"></i> General Note</a>
+        <a href="https://candied-wolfsbane-5d7.notion.site/Unity-Note-2f7e06312f9080ae9ae6c23191c1f21c" target="_blank"><i class="fa-brands fa-unity"></i> Unity Note</a>
+        <a href="https://candied-wolfsbane-5d7.notion.site/Linear-Algebra-2f9e06312f90809ea776c9b42d8d3f29" target="_blank"><i class="fa-solid fa-calculator"></i> Linear Algebra</a>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>My Notes</h1>
+        </header>
+
+        <!-- 輸入區域 -->
+        <div class="input-section">
+            <input type="text" id="noteTitle" placeholder="標題 (選填)...">
+            <textarea id="noteContent" placeholder="在此輸入筆記內容..."></textarea>
+            <button class="add-btn" onclick="addNote()">+ 新增筆記</button>
+        </div>
+
+        <!-- 筆記列表 -->
+        <div id="notesList" class="notes-grid"></div>
+    </div>
+
+    <!-- 彈窗 -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></span>
+            <div id="modalTitle" class="modal-title"></div>
+            <div style="border-top: 2px solid #f0f0f0; margin-bottom: 20px;"></div>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', renderNotes);
+
+        function addNote() {
+            const titleInput = document.getElementById('noteTitle');
+            const contentInput = document.getElementById('noteContent');
+            if (!contentInput.value.trim()) return;
+
+            const newNote = {
+                id: Date.now(),
+                title: titleInput.value.trim() || "無標題筆記",
+                content: contentInput.value.trim(),
+                date: new Date().toLocaleString('zh-TW', { hour12: false })
+            };
+
+            const notes = getNotes();
+            notes.unshift(newNote);
+            localStorage.setItem('my_notes_pro_v4', JSON.stringify(notes));
+
+            titleInput.value = '';
+            contentInput.value = '';
+            renderNotes();
+        }
+
+        function deleteNote(id, event) {
+            event.stopPropagation();
+            if (confirm("確定刪除這則筆記嗎？")) {
+                const notes = getNotes().filter(n => n.id !== id);
+                localStorage.setItem('my_notes_pro_v4', JSON.stringify(notes));
+                renderNotes();
+            }
+        }
+
+        function getNotes() {
+            return JSON.parse(localStorage.getItem('my_notes_pro_v4') || '[]');
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            const notes = getNotes();
+            if (notes.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#bbb; grid-column:1/-1; margin-top:30px;">尚無筆記</p>';
+                return;
+            }
+            list.innerHTML = notes.map(note => `
+                <div class="note-card" onclick="openModal(${note.id})">
+                    <i class="fas fa-trash delete-btn" onclick="deleteNote(${note.id}, event)"></i>
+                    <div class="note-title">${escapeHtml(note.title)}</div>
+                    <div class="note-content">${escapeHtml(note.content)}</div>
+                    <div class="note-date">${note.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(id) {
+            const note = getNotes().find(n => n.id === id);
+            if (!note) return;
+            document.getElementById('modalTitle').textContent = note.title;
+            document.getElementById('modalBody').textContent = note.content;
+            document.getElementById('modalOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    </script>
+</body>
+</html>
